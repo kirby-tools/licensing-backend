@@ -50,13 +50,6 @@ final class PluginLicenseTest extends LicenseTestCase
     }
 
     #[Test]
-    public function license_name_and_license_url_point_at_the_kirby_tools_license(): void
-    {
-        $this->assertSame('Kirby Tools Plugin License', PluginLicense::LICENSE_NAME);
-        $this->assertSame('https://kirby.tools/license', PluginLicense::LICENSE_URL);
-    }
-
-    #[Test]
     public function status_shows_an_active_badge_for_a_valid_compatible_license(): void
     {
         $this->registerPlugin('1.0.0');

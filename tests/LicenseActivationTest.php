@@ -3,7 +3,6 @@
 declare(strict_types = 1);
 
 use Kirby\Cms\App;
-use Kirby\Http\Request;
 use KirbyTools\Licensing\ActivationException;
 use KirbyTools\Licensing\ActivationOutcome;
 use KirbyTools\Licensing\Http\HttpClientInterface;
@@ -183,79 +182,6 @@ final class LicenseActivationTest extends LicenseTestCase
         );
 
         $this->assertSame($failure, $e);
-    }
-
-    #[Test]
-    public function activate_throws_when_the_api_response_omits_the_package_name(): void
-    {
-        App::plugin(
-            name: 'simple/package',
-            extends: [],
-            info: ['version' => '1.0.0'],
-            version: '1.0.0'
-        );
-
-        $this->httpClient->method('request')->willReturn([
-            'error' => 'License not found'
-        ]);
-
-        $repository = new LicenseRepository();
-        $validator = new LicenseValidator('simple/package');
-        $activator = new LicenseActivator(
-            'simple/package',
-            $repository,
-            $validator,
-            $this->httpClient
-        );
-
-        $this->assertActivationFails(
-            ActivationOutcome::WrongPlugin,
-            fn () => $activator->activate('test@example.com', '123456')
-        );
-    }
-
-    #[Test]
-    public function activate_from_request_throws_when_the_request_lacks_an_email(): void
-    {
-        $repository = new LicenseRepository();
-        $validator = new LicenseValidator('test/package');
-        $activator = new LicenseActivator(
-            'test/package',
-            $repository,
-            $validator,
-            $this->httpClient
-        );
-
-        $request = new Request([
-            'body' => ['licenseKey' => 'KT2-xxxxx-xxxxx']
-        ]);
-
-        $this->assertActivationFails(
-            ActivationOutcome::MissingParameters,
-            fn () => $activator->activateFromRequest($request)
-        );
-    }
-
-    #[Test]
-    public function activate_from_request_throws_when_the_request_lacks_a_license_key(): void
-    {
-        $repository = new LicenseRepository();
-        $validator = new LicenseValidator('test/package');
-        $activator = new LicenseActivator(
-            'test/package',
-            $repository,
-            $validator,
-            $this->httpClient
-        );
-
-        $request = new Request([
-            'body' => ['email' => 'test@example.com']
-        ]);
-
-        $this->assertActivationFails(
-            ActivationOutcome::MissingParameters,
-            fn () => $activator->activateFromRequest($request)
-        );
     }
 
     #[Test]

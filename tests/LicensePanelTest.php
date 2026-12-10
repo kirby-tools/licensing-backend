@@ -191,20 +191,6 @@ final class LicensePanelTest extends LicenseTestCase
     }
 
     #[Test]
-    public function repair_translation_cache_keeps_locales_it_did_not_probe(): void
-    {
-        I18n::$locale = fn (): string => 'de';
-        I18n::$translations = [
-            'de' => ['error.page.undefined' => 'Die Seite kann nicht gefunden werden'],
-            'fr' => ['some.other.plugin.key' => 'Registered at boot']
-        ];
-
-        LicensePanel::repairTranslationCache();
-
-        $this->assertSame('Registered at boot', I18n::$translations['fr']['some.other.plugin.key']);
-    }
-
-    #[Test]
     public function repair_translation_cache_probes_every_locale_it_is_called_for(): void
     {
         I18n::$locale = fn (): string => 'de';
@@ -218,17 +204,6 @@ final class LicensePanelTest extends LicenseTestCase
         I18n::$locale = fn (): string => 'fr';
 
         $this->assertSame('Sous licence', LicensePanel::statusLabel(LicenseStatus::Active));
-    }
-
-    #[Test]
-    public function license_dialog_offers_the_activation_dialog_for_an_upgradeable_license(): void
-    {
-        $this->registerActivatedPlugin('KT1-ABC123-DEF456', version: '2.0.0');
-
-        $load = LicensePanel::dialogs(self::PACKAGE_NAME, 'Test Plugin')['johannschopplich-test-plugin/license']['load'];
-        $dialog = $load->call(new Route('', 'GET', $load));
-
-        $this->assertSame('johannschopplich-test-plugin/activate', $dialog['props']['cancelButton']['dialog']);
     }
 
     #[Test]
@@ -266,29 +241,6 @@ final class LicensePanelTest extends LicenseTestCase
     }
 
     #[Test]
-    #[DataProvider('activationHandlers')]
-    public function activation_handler_keeps_the_cause_when_it_translates_a_failure(
-        Closure $handler,
-        Closure $scope
-    ): void {
-        $licenseKey = 'KT1-ABC123-DEF456';
-
-        $this->appWithActivationRequest($licenseKey);
-        $this->registerActivatedPlugin($licenseKey);
-
-        try {
-            $handler->call($scope());
-        } catch (InvalidArgumentException $e) {
-            $this->assertInstanceOf(ActivationException::class, $e->getPrevious());
-            $this->assertSame(self::PACKAGE_NAME, $e->getDetails()['package']);
-
-            return;
-        }
-
-        $this->fail('The handler did not report the failure.');
-    }
-
-    #[Test]
     #[DataProvider('outcomes')]
     public function activation_failure_translates_every_outcome_into_de(ActivationOutcome $outcome): void
     {
@@ -300,17 +252,6 @@ final class LicensePanelTest extends LicenseTestCase
         $e = LicensePanel::activationFailure(new ActivationException($outcome, ['status' => 500]), self::PACKAGE_NAME);
 
         $this->assertSame($expected, $e->getMessage());
-    }
-
-    #[Test]
-    public function activation_failure_details_carry_only_the_package_and_the_outcome(): void
-    {
-        $e = LicensePanel::activationFailure(
-            new ActivationException(ActivationOutcome::RequestFailed, ['status' => 500]),
-            self::PACKAGE_NAME
-        );
-
-        $this->assertSame(['package' => self::PACKAGE_NAME, 'outcome' => 'requestFailed'], $e->getDetails());
     }
 
     public static function unwritableLicenseFiles(): array

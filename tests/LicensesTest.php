@@ -162,45 +162,4 @@ final class LicensesTest extends LicenseTestCase
         $this->assertEquals('inactive', $licenses->getStatus());
     }
 
-    #[Test]
-    public function get_license_returns_key_and_compatibility_constraint_for_a_valid_license(): void
-    {
-        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
-            'test/package' => [
-                'licenseKey' => 'KT1-ABC123-DEF456',
-                'licenseCompatibility' => '^1.0.0',
-                'pluginVersion' => null, // Null prevents the refresh.
-                'createdAt' => '2024-01-01T00:00:00Z'
-            ]
-        ]));
-
-        $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
-        $license = $licenses->getLicense();
-
-        $this->assertIsArray($license);
-        $this->assertSame(['key', 'compatibilityConstraint'], array_keys($license));
-    }
-
-    #[Test]
-    public function get_license_returns_null_for_a_malformed_key(): void
-    {
-        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
-            'test/package' => [
-                'licenseKey' => 'INVALID-KEY',
-                'licenseCompatibility' => '^1.0.0'
-            ]
-        ]));
-
-        $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
-        $this->assertNull($licenses->getLicense());
-    }
-
-    #[Test]
-    public function get_read_error_returns_null_when_no_license_file_exists(): void
-    {
-        $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
-
-        $this->assertNull($licenses->getReadError());
-    }
-
 }

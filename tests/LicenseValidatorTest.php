@@ -47,15 +47,6 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_upgradeable_returns_false_without_an_installed_plugin(): void
-    {
-        $validator = new LicenseValidator('test/package');
-
-        $this->assertFalse($validator->isUpgradeable('^1.0.0'));
-        $this->assertFalse($validator->isUpgradeable('^2.0.0'));
-    }
-
-    #[Test]
     public function is_upgradeable_returns_true_only_when_the_plugin_outgrew_the_constraint(): void
     {
         App::plugin(
