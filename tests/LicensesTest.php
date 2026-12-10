@@ -97,6 +97,34 @@ final class LicensesTest extends LicenseTestCase
         Licenses::read('test/licensed', ['httpClient' => $httpClient]);
     }
 
+    #[Test]
+    public function read_refreshes_once_per_plugin_version(): void
+    {
+        App::plugin(name: 'test/licensed', extends: [], info: ['version' => '1.1.0'], version: '1.1.0');
+
+        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
+            'test/licensed' => self::LICENSE_STORED_FOR_PLUGIN_1_0_0
+        ]));
+
+        $httpClient = $this->createMock(HttpClientInterface::class);
+        $httpClient
+            ->expects($this->once())
+            ->method('request')
+            ->willReturn([
+                'packageName' => 'test/licensed',
+                'licenseKey' => 'KT1-ABC123-DEF456',
+                'licenseCompatibility' => '^1.0.0',
+                'order' => ['createdAt' => '2024-01-01T00:00:00Z']
+            ]);
+
+        Licenses::read('test/licensed', ['httpClient' => $httpClient]);
+
+        // The next request reads the license stored for the installed version.
+        $this->appWithLicenseRoots();
+
+        Licenses::read('test/licensed', ['httpClient' => $httpClient]);
+    }
+
     public static function refreshFailuresOtherThan401(): array
     {
         return [
