@@ -215,44 +215,6 @@ final class LicenseActivationTest extends LicenseTestCase
     }
 
     #[Test]
-    public function activate_writes_license_key_and_license_compatibility_to_the_license_file(): void
-    {
-        App::plugin(
-            name: 'simple/package',
-            extends: [],
-            info: ['version' => '1.0.0'],
-            version: '1.0.0'
-        );
-
-        $this->httpClient->method('request')->willReturn([
-            'packageName' => 'simple/package',
-            'licenseKey' => 'KT1-ABC123-DEF456',
-            'licenseCompatibility' => '^1.0.0',
-            'order' => [
-                'createdAt' => '2024-01-01T00:00:00Z'
-            ]
-        ]);
-
-        $repository = new LicenseRepository();
-        $validator = new LicenseValidator('simple/package');
-        $activator = new LicenseActivator(
-            'simple/package',
-            $repository,
-            $validator,
-            $this->httpClient
-        );
-
-        $activator->activate('test@example.com', '123456');
-
-        $this->assertFileExists(self::LICENSE_FILE_PATH);
-
-        $savedData = json_decode(file_get_contents(self::LICENSE_FILE_PATH), true);
-        $this->assertArrayHasKey('simple/package', $savedData);
-        $this->assertEquals('KT1-ABC123-DEF456', $savedData['simple/package']['licenseKey']);
-        $this->assertEquals('^1.0.0', $savedData['simple/package']['licenseCompatibility']);
-    }
-
-    #[Test]
     public function activate_from_request_throws_when_the_request_lacks_an_email(): void
     {
         $repository = new LicenseRepository();

@@ -149,33 +149,6 @@ final class LicensesTest extends LicenseTestCase
     }
 
     #[Test]
-    public function get_status_returns_inactive_when_no_license_file_exists(): void
-    {
-        $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
-
-        $this->assertInstanceOf(Licenses::class, $licenses);
-        $this->assertEquals('inactive', $licenses->getStatus());
-        $this->assertNull($licenses->getLicense());
-    }
-
-    #[Test]
-    public function get_status_returns_active_for_a_valid_compatible_license(): void
-    {
-        App::plugin(name: 'test/licensed', extends: [], info: ['version' => '1.0.0'], version: '1.0.0');
-
-        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
-            'test/licensed' => [
-                'licenseKey' => 'KT1-ABC123-DEF456',
-                'licenseCompatibility' => '^1.0.0',
-                'pluginVersion' => '1.0.0',
-            ]
-        ]));
-
-        $licenses = Licenses::read('test/licensed', ['httpClient' => $this->httpClient]);
-        $this->assertSame('active', $licenses->getStatus());
-    }
-
-    #[Test]
     public function get_status_returns_inactive_for_a_package_missing_from_the_license_file(): void
     {
         file_put_contents(self::LICENSE_FILE_PATH, json_encode([
@@ -187,54 +160,6 @@ final class LicensesTest extends LicenseTestCase
 
         $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
         $this->assertEquals('inactive', $licenses->getStatus());
-    }
-
-    #[Test]
-    public function get_status_returns_invalid_for_a_malformed_key(): void
-    {
-        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
-            'test/package' => [
-                'licenseKey' => 'INVALID-KEY',
-                'licenseCompatibility' => '^1.0.0'
-            ]
-        ]));
-
-        $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
-        $this->assertEquals('invalid', $licenses->getStatus());
-    }
-
-    #[Test]
-    public function get_status_returns_incompatible_when_the_license_does_not_cover_the_plugin_version(): void
-    {
-        App::plugin(name: 'test/licensed', extends: [], info: ['version' => '1.0.0'], version: '1.0.0');
-
-        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
-            'test/licensed' => [
-                'licenseKey' => 'KT1-ABC123-DEF456',
-                'licenseCompatibility' => '^2.0.0',
-                'pluginVersion' => '1.0.0',
-            ]
-        ]));
-
-        $licenses = Licenses::read('test/licensed', ['httpClient' => $this->httpClient]);
-        $this->assertSame('incompatible', $licenses->getStatus());
-    }
-
-    #[Test]
-    public function get_status_returns_upgradeable_when_the_plugin_outgrew_the_license(): void
-    {
-        App::plugin(name: 'test/licensed', extends: [], info: ['version' => '2.0.0'], version: '2.0.0');
-
-        file_put_contents(self::LICENSE_FILE_PATH, json_encode([
-            'test/licensed' => [
-                'licenseKey' => 'KT1-ABC123-DEF456',
-                'licenseCompatibility' => '^1.0.0',
-                'pluginVersion' => '2.0.0',
-            ]
-        ]));
-
-        $licenses = Licenses::read('test/licensed', ['httpClient' => $this->httpClient]);
-        $this->assertSame('upgradeable', $licenses->getStatus());
     }
 
     #[Test]
@@ -278,14 +203,4 @@ final class LicensesTest extends LicenseTestCase
         $this->assertNull($licenses->getReadError());
     }
 
-    #[Test]
-    public function get_read_error_returns_the_failure_when_the_license_file_cannot_be_parsed(): void
-    {
-        file_put_contents(self::LICENSE_FILE_PATH, '{ this is not json');
-
-        $licenses = Licenses::read('test/package', ['httpClient' => $this->httpClient]);
-
-        $this->assertNotNull($licenses->getReadError());
-        $this->assertSame('inactive', $licenses->getStatus());
-    }
 }

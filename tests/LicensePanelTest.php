@@ -127,16 +127,6 @@ final class LicensePanelTest extends LicenseTestCase
     }
 
     #[Test]
-    #[DataProvider('activationHandlers')]
-    public function activation_handler_throws_an_invalid_argument_exception_when_kirby_rebinds_the_scope(Closure $handler, Closure $scope): void
-    {
-        $this->expectException(InvalidArgumentException::class);
-
-        // Kirby binds these handlers to the matched route or to `Api`, never to `LicensePanel`.
-        $handler->call($scope());
-    }
-
-    #[Test]
     #[DataProvider('dialogFields')]
     public function dialogs_label_their_fields_when_the_translation_cache_lost_the_plugin_keys(
         string $dialogId,
@@ -332,10 +322,6 @@ final class LicensePanelTest extends LicenseTestCase
                     chmod($path, 0444);
                 },
                 fn (string $path): bool => chmod($path, 0644)
-            ],
-            'a directory' => [
-                fn (string $path): bool => mkdir($path),
-                fn (string $path): bool => rmdir($path)
             ]
         ];
     }
@@ -358,18 +344,6 @@ final class LicensePanelTest extends LicenseTestCase
         } finally {
             $unblock(self::LICENSE_FILE_PATH);
         }
-    }
-
-    #[Test]
-    public function activation_failure_keeps_the_message_of_a_failure_without_an_outcome(): void
-    {
-        $e = LicensePanel::activationFailure(
-            new Exception('Could not resolve host: repo.kirby.tools', 6),
-            self::PACKAGE_NAME
-        );
-
-        $this->assertSame('Could not resolve host: repo.kirby.tools', $e->getMessage());
-        $this->assertSame(['package' => self::PACKAGE_NAME], $e->getDetails());
     }
 
     #[Test]

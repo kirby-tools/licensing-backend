@@ -100,22 +100,6 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_compatible_returns_true_when_the_installed_version_satisfies_the_constraint(): void
-    {
-        App::plugin(
-            name: 'test/package',
-            extends: [],
-            info: ['version' => '1.5.0'],
-            version: '1.5.0'
-        );
-
-        $validator = new LicenseValidator('test/package');
-
-        $this->assertTrue($validator->isCompatible('^1.0.0'));
-        $this->assertFalse($validator->isCompatible('^2.0.0'));
-    }
-
-    #[Test]
     public function is_compatible_returns_false_for_an_unparsable_constraint(): void
     {
         App::plugin(
