@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 final class LicenseUtilsTest extends TestCase
 {
     #[Test]
-    public function to_compatible_versions_spans_the_lowest_to_the_highest_major(): void
+    public function toCompatibleVersions_spans_the_lowest_to_the_highest_major(): void
     {
         $this->assertEquals('v1', LicenseUtils::toCompatibleVersions('^1'));
 

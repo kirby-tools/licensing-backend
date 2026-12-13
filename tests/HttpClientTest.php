@@ -65,7 +65,7 @@ final class HttpClientTest extends LicenseTestCase
     }
 
     #[Test]
-    public function request_reports_invalid_credentials_for_a_401(): void
+    public function request_reports_InvalidCredentials_for_a_401(): void
     {
         try {
             (new KirbyHttpClient())->request(self::$baseUrl . '/status/401');

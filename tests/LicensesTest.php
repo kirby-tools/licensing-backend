@@ -177,7 +177,7 @@ final class LicensesTest extends LicenseTestCase
     }
 
     #[Test]
-    public function get_status_returns_inactive_for_a_package_missing_from_the_license_file(): void
+    public function getStatus_returns_inactive_for_a_package_missing_from_the_license_file(): void
     {
         file_put_contents(self::LICENSE_FILE_PATH, json_encode([
             'other/package' => [

@@ -114,7 +114,7 @@ final class LicensePanelTest extends LicenseTestCase
     }
 
     #[Test]
-    public function activate_dialog_gives_sv_SE_the_english_license_key_help_as_an_html_string(): void
+    public function activate_dialog_gives_sv_SE_the_english_license_key_help_as_an_HtmlString(): void
     {
         I18n::$locale = fn (): string => 'sv_SE';
 
@@ -165,7 +165,7 @@ final class LicensePanelTest extends LicenseTestCase
 
     #[Test]
     #[DataProvider('spanishAndPortugueseLocales')]
-    public function status_label_translates_into_a_spanish_or_portuguese_panel_locale(
+    public function statusLabel_translates_into_a_spanish_or_portuguese_panel_locale(
         string $locale,
         string $expected
     ): void {
@@ -191,7 +191,7 @@ final class LicensePanelTest extends LicenseTestCase
     }
 
     #[Test]
-    public function repair_translation_cache_probes_every_locale_it_is_called_for(): void
+    public function repairTranslationCache_probes_every_locale_it_is_called_for(): void
     {
         I18n::$locale = fn (): string => 'de';
         I18n::$translations = [
@@ -242,7 +242,7 @@ final class LicensePanelTest extends LicenseTestCase
 
     #[Test]
     #[DataProvider('outcomes')]
-    public function activation_failure_translates_every_outcome_into_de(ActivationOutcome $outcome): void
+    public function activationFailure_translates_every_outcome_into_de(ActivationOutcome $outcome): void
     {
         I18n::$locale = fn (): string => 'de';
 
@@ -305,7 +305,7 @@ final class LicensePanelTest extends LicenseTestCase
     }
 
     #[Test]
-    public function activation_success_translates_its_message_when_the_translation_cache_lost_the_plugin_keys(): void
+    public function activationSuccess_translates_its_message_when_the_translation_cache_lost_the_plugin_keys(): void
     {
         I18n::$locale = fn (): string => 'de';
         I18n::$translations = ['de' => ['error.page.undefined' => 'Die Seite kann nicht gefunden werden']];

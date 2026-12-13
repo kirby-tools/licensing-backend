@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\Test;
 final class LicenseValidatorTest extends LicenseTestCase
 {
     #[Test]
-    public function is_valid_accepts_keys_in_the_kt_format(): void
+    public function isValid_accepts_keys_in_the_kt_format(): void
     {
         $validator = new LicenseValidator('test/package');
 
@@ -20,7 +20,7 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_valid_rejects_malformed_empty_and_null_keys(): void
+    public function isValid_rejects_malformed_empty_and_null_keys(): void
     {
         $validator = new LicenseValidator('test/package');
 
@@ -31,7 +31,7 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_upgradeable_returns_false_for_a_null_or_empty_constraint(): void
+    public function isUpgradeable_returns_false_for_a_null_or_empty_constraint(): void
     {
         App::plugin(
             name: 'test/package',
@@ -47,7 +47,7 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_upgradeable_returns_true_only_when_the_plugin_outgrew_the_constraint(): void
+    public function isUpgradeable_returns_true_only_when_the_plugin_outgrew_the_constraint(): void
     {
         App::plugin(
             name: 'test/package',
@@ -63,7 +63,7 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_upgradeable_reads_the_licensed_major_from_tilde_and_exact_constraints(): void
+    public function isUpgradeable_reads_the_licensed_major_from_tilde_and_exact_constraints(): void
     {
         App::plugin(
             name: 'test/package',
@@ -81,7 +81,7 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_compatible_returns_false_without_an_installed_plugin(): void
+    public function isCompatible_returns_false_without_an_installed_plugin(): void
     {
         $validator = new LicenseValidator('test/package');
 
@@ -91,7 +91,7 @@ final class LicenseValidatorTest extends LicenseTestCase
     }
 
     #[Test]
-    public function is_compatible_returns_false_for_an_unparsable_constraint(): void
+    public function isCompatible_returns_false_for_an_unparsable_constraint(): void
     {
         App::plugin(
             name: 'test/package',
