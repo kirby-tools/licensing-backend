@@ -19,4 +19,10 @@ final class LicenseUtilsTest extends TestCase
 
         $this->assertEquals("v1\u{2013}v3", LicenseUtils::toCompatibleVersions('^1 || ^2 || ^3'));
     }
+
+    #[Test]
+    public function toGeneration_reads_KT12_as_generation_12(): void
+    {
+        $this->assertSame(12, LicenseUtils::toGeneration('KT12-ABC123-DEF456'));
+    }
 }

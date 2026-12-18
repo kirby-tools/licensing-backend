@@ -57,6 +57,16 @@ final class LicensePanelTest extends LicenseTestCase
         ]));
     }
 
+    private function licenseDialogText(string $pluginLabel): string
+    {
+        $load = LicensePanel::dialogs(self::PACKAGE_NAME, $pluginLabel)['johannschopplich-test-plugin/license']['load'];
+        $props = $load->call(new Route('', 'GET', fn () => null))['props'];
+
+        $this->assertInstanceOf(HtmlString::class, $props['text']);
+
+        return (string)$props['text'];
+    }
+
     private function submitHandler(): Closure
     {
         $this->appWithActivationRequest('KT1-ABC123-DEF456');
@@ -161,6 +171,41 @@ final class LicensePanelTest extends LicenseTestCase
 
         $this->expectExceptionMessage('Lizenz bereits aktiviert');
         $handler->call($scope());
+    }
+
+    #[Test]
+    public function license_dialog_lists_an_active_license_with_its_coverage_and_status(): void
+    {
+        $this->registerActivatedPlugin('KT2-ABC123-DEF456');
+
+        $text = $this->licenseDialogText('Test Plugin');
+
+        $this->assertMatchesRegularExpression('#<dt>Coverage</dt><dd>v1 · <a [^>]*href="https://kirby\.tools/license-compatibility"[^>]*>Generation 2</a></dd>#', $text);
+        $this->assertMatchesRegularExpression('#<dt>Status</dt><dd><p data-theme="positive">Active<svg#', $text);
+        $this->assertStringNotContainsString('k-box', $text);
+    }
+
+    public static function licensesNeedingAttention(): array
+    {
+        return [
+            'upgradeable' => ['2.0.0', 'notice', '<strong>Upgrade available.</strong> Test Plugin v2.0.0 needs a newer license. Upgrade this one, then activate the new key.'],
+            'incompatible' => ['0.9.0', 'negative', '<strong>Not compatible with installed version.</strong> Test Plugin v0.9.0 is not one of the versions this license covers.']
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('licensesNeedingAttention')]
+    public function license_dialog_puts_a_license_needing_attention_in_a_box_in_place_of_the_status_row(
+        string $pluginVersion,
+        string $theme,
+        string $notice
+    ): void {
+        $this->registerActivatedPlugin('KT2-ABC123-DEF456', $pluginVersion);
+
+        $text = $this->licenseDialogText('Test Plugin');
+
+        $this->assertMatchesRegularExpression('#<div class="k-box" data-theme="' . $theme . '"><svg.+</svg><div class="k-text">' . preg_quote($notice, '#') . '</div></div>#', $text);
+        $this->assertStringNotContainsString('<dt>Status</dt>', $text);
     }
 
     #[Test]
